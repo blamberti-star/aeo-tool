@@ -3,8 +3,160 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="AEO Analyzer - Analyze your web pages for AI citation likelihood">
+  <meta name="description" content="AEO Analyzer - Analyze your web pages for AI citation likelihood. Check schema markup, content structure, parseability, and E-E-A-T signals for ChatGPT, Claude, Perplexity, and Google AI Overviews.">
+  <meta name="author" content="Brooke Lamberti">
   <title>AEO Analyzer - AI Citation Likelihood Scanner</title>
+  
+  <link rel="canonical" href="https://blamberti-star.github.io/aeo-tool/">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "@id": "https://blamberti-star.github.io/aeo-tool/#application",
+        "name": "AEO Analyzer",
+        "alternateName": "AI Citation Likelihood Scanner",
+        "description": "A free tool to analyze web pages for Answer Engine Optimization (AEO) and AI citation likelihood. Evaluates schema markup, HTML structure, content quality, parseability, and E-E-A-T signals.",
+        "url": "https://blamberti-star.github.io/aeo-tool/",
+        "applicationCategory": "SEO Tool",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript. Works in Chrome, Firefox, Safari, Edge.",
+        "author": {
+          "@type": "Person",
+          "name": "Brooke Lamberti"
+        },
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "featureList": [
+          "Schema markup analysis (JSON-LD, Microdata, RDFa)",
+          "HTML structure evaluation",
+          "Content quality scoring",
+          "Parseability assessment",
+          "AI avoidance signal detection",
+          "E-E-A-T signal analysis"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://blamberti-star.github.io/aeo-tool/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is AEO (Answer Engine Optimization)?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "AEO (Answer Engine Optimization) is the practice of optimizing web content to be cited by AI systems like ChatGPT, Claude, Perplexity, and Google's AI Overviews. Unlike traditional SEO which focuses on search rankings, AEO focuses on making content easily parseable and citable by large language models."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What does the AEO Analyzer check?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The AEO Analyzer evaluates six key areas: Schema Markup (JSON-LD, Open Graph), HTML Structure (semantic elements, heading hierarchy), Content Quality (word count, Q&A patterns, definitions), Parseability (DOM depth, content-to-code ratio), AI Avoidance Signals (noindex, paywalls, JavaScript rendering), and E-E-A-T Signals (author attribution, citations, expertise indicators)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What causes AI to avoid citing a page?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Common factors that cause AI systems to skip pages include: noindex meta tags, paywall or login barriers, JavaScript-only rendering without server-side HTML, excessive advertising, clickbait titles, thin content under 300 words, placeholder text, and missing structured data."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I use the AEO Analyzer?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "To use the AEO Analyzer: 1) Right-click on any web page and select 'View Page Source', 2) Copy all the HTML code, 3) Paste it into the analyzer's text area, 4) Click 'Analyze' to receive a detailed score breakdown with issues, recommendations, and strengths."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is a good AEO score?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "An AEO score of 80-100 is considered excellent and indicates high AI citation likelihood. Scores of 60-79 are good but have room for improvement. Scores of 40-59 are fair and need optimization work. Scores below 40 indicate significant issues that likely prevent AI indexing."
+            }
+          }
+        ]
+      },
+      {
+        "@type": "HowTo",
+        "@id": "https://blamberti-star.github.io/aeo-tool/#howto",
+        "name": "How to Analyze a Page for AI Citation Likelihood",
+        "description": "Step-by-step guide to using the AEO Analyzer tool to check if your web page is optimized for AI citations.",
+        "author": {
+          "@type": "Person",
+          "name": "Brooke Lamberti"
+        },
+        "step": [
+          {
+            "@type": "HowToStep",
+            "position": 1,
+            "name": "Open Your Target Page",
+            "text": "Navigate to the web page you want to analyze in your browser."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 2,
+            "name": "View Page Source",
+            "text": "Right-click anywhere on the page and select 'View Page Source' (or press Ctrl+U on Windows, Cmd+Option+U on Mac)."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 3,
+            "name": "Copy the HTML",
+            "text": "Select all the HTML code (Ctrl+A or Cmd+A) and copy it (Ctrl+C or Cmd+C)."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 4,
+            "name": "Paste into Analyzer",
+            "text": "Paste the copied HTML into the AEO Analyzer text area."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 5,
+            "name": "Run Analysis",
+            "text": "Click the 'Analyze for AI Citation Likelihood' button to generate your report."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 6,
+            "name": "Review Results",
+            "text": "Review your overall score, category breakdowns, issues found, and recommendations for improvement."
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://blamberti-star.github.io/aeo-tool/#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://blamberti-star.github.io/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "AEO Analyzer",
+            "item": "https://blamberti-star.github.io/aeo-tool/"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
@@ -562,58 +714,209 @@ function analyzeAvoidanceSignals(doc, html) {
 function analyzeEEAT(doc, html) {
   const analysis = { score: 0, findings: [], issues: [], recommendations: [], strengths: [], details: {} };
   let points = 0;
-
-  const authorPatterns = ['[class*="author"]', '[rel="author"]', '[itemprop="author"]', '.byline'];
-  if (authorPatterns.some(p => doc.querySelector(p))) {
-    points += 20;
-    analysis.strengths.push({ message: 'Author attribution detected', category: 'E-E-A-T' });
-  } else {
-    analysis.recommendations.push({ priority: 'high', message: 'Add visible author attribution', category: 'E-E-A-T' });
-  }
-
-  const datePatterns = ['time[datetime]', '[class*="publish"]', '[itemprop="datePublished"]'];
-  if (datePatterns.some(p => doc.querySelector(p))) {
-    points += 15;
-    analysis.strengths.push({ message: 'Publication date detected', category: 'E-E-A-T' });
-  } else {
-    analysis.recommendations.push({ priority: 'medium', message: 'Add visible publication date', category: 'E-E-A-T' });
-  }
-
-  if (doc.querySelector('a[href*="about"], a[href*="contact"]')) {
-    points += 10;
-    analysis.strengths.push({ message: 'About/Contact page linked', category: 'E-E-A-T' });
-  }
-
-  const externalLinks = doc.querySelectorAll('a[href^="http"]');
-  const authorityDomains = ['.gov', '.edu', '.org', 'wikipedia.org'];
-  const authoritativeLinks = Array.from(externalLinks).filter(a => authorityDomains.some(d => a.href.includes(d)));
-  
-  if (authoritativeLinks.length >= 2) {
-    points += 15;
-    analysis.strengths.push({ message: `Authoritative source links (${authoritativeLinks.length})`, category: 'E-E-A-T' });
-  } else {
-    analysis.recommendations.push({ priority: 'medium', message: 'Link to authoritative sources', category: 'E-E-A-T' });
-  }
-
+  const maxPoints = 100;
   const bodyText = doc.body?.innerText || '';
-  const credentialPatterns = [/\b(PhD|MD|JD|MBA|CPA)\b/, /\b(professor|expert|certified)\b/i];
-  if (credentialPatterns.some(p => p.test(bodyText))) {
-    points += 15;
-    analysis.strengths.push({ message: 'Expertise signals detected', category: 'E-E-A-T' });
+
+  // ========== WHO IS BEHIND THIS CONTENT? (35 points max) ==========
+  let whoPoints = 0;
+
+  // Author or company attribution
+  const authorSelectors = [
+    '[class*="author"]', '[class*="byline"]', '[class*="writer"]',
+    '[rel="author"]', '[itemprop="author"]',
+    'a[href*="/author/"]', 'a[href*="/team/"]',
+    '.post-author', '.entry-author', '.article-author', '.bio'
+  ];
+  const hasAuthorElement = authorSelectors.some(s => doc.querySelector(s));
+  const hasAuthorInText = /\b(by|author|written by)[\s:]+[A-Z][a-z]+/i.test(bodyText);
+  const hasAuthorSchema = html.includes('"author"') || html.includes('"publisher"');
+  
+  if (hasAuthorElement || hasAuthorInText || hasAuthorSchema) {
+    whoPoints += 15;
+    analysis.strengths.push({ message: 'Content attribution found (author or publisher identified)', category: 'E-E-A-T' });
+  } else {
+    analysis.issues.push({ 
+      severity: 'medium', 
+      message: 'No author or company attribution found on page.', 
+      category: 'E-E-A-T' 
+    });
+    analysis.recommendations.push({ 
+      priority: 'high', 
+      message: 'Add a byline ("By [Name]") or identify your company as the publisher. This helps AI systems know who created the content.', 
+      category: 'E-E-A-T' 
+    });
   }
 
-  const reviewPatterns = [/reviewed by/i, /fact.?checked/i, /updated on/i];
-  if (reviewPatterns.some(p => p.test(bodyText))) {
-    points += 15;
-    analysis.strengths.push({ message: 'Editorial review signals', category: 'E-E-A-T' });
+  // About page link
+  const aboutLink = doc.querySelector('a[href*="about"], a[href*="/team"], a[href*="/company"], a[href*="/who-we-are"]');
+  if (aboutLink) {
+    whoPoints += 10;
+    analysis.strengths.push({ message: 'About page linked', category: 'E-E-A-T' });
+  } else {
+    analysis.recommendations.push({ 
+      priority: 'medium', 
+      message: 'Add a visible link to your About page so visitors and AI can learn who you are.', 
+      category: 'E-E-A-T' 
+    });
   }
 
-  if (doc.querySelector('a[href*="privacy"], a[href*="terms"]')) {
-    points += 5;
-    analysis.strengths.push({ message: 'Legal/privacy docs linked', category: 'E-E-A-T' });
+  // Contact information
+  const contactLink = doc.querySelector('a[href*="contact"], a[href^="mailto:"], a[href^="tel:"]');
+  const hasPhone = /\b(\d{3}[-.\s]?\d{3}[-.\s]?\d{4}|\(\d{3}\)\s?\d{3}[-.\s]?\d{4})\b/.test(bodyText);
+  const hasEmail = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/.test(bodyText);
+  
+  if (contactLink || hasPhone || hasEmail) {
+    whoPoints += 10;
+    analysis.strengths.push({ message: 'Contact information available', category: 'E-E-A-T' });
+  } else {
+    analysis.recommendations.push({ 
+      priority: 'medium', 
+      message: 'Add contact information (phone, email, or contact page link) to establish legitimacy.', 
+      category: 'E-E-A-T' 
+    });
   }
 
-  analysis.score = Math.min(100, Math.round(points));
+  points += Math.min(35, whoPoints);
+
+  // ========== IS THIS CONTENT CURRENT? (25 points max) ==========
+  let currentPoints = 0;
+
+  // Publication date
+  const dateSelectors = [
+    'time[datetime]', '[itemprop="datePublished"]', '[itemprop="dateModified"]',
+    '[class*="publish"]', '[class*="posted"]', '[class*="date"]',
+    '.entry-date', '.post-date', '.article-date'
+  ];
+  const hasDateElement = dateSelectors.some(s => doc.querySelector(s));
+  const hasDateSchema = html.includes('"datePublished"') || html.includes('"dateModified"');
+  const hasDateInText = /\b(published|posted|updated|modified)[\s:]+.{0,5}(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|\d{1,2}[\/\-]\d)/i.test(bodyText);
+  
+  if (hasDateElement || hasDateSchema) {
+    currentPoints += 15;
+    analysis.strengths.push({ message: 'Publication date found', category: 'E-E-A-T' });
+  } else if (hasDateInText) {
+    currentPoints += 10;
+    analysis.strengths.push({ message: 'Date visible in content', category: 'E-E-A-T' });
+    analysis.recommendations.push({ 
+      priority: 'low', 
+      message: 'Use a <time datetime="YYYY-MM-DD"> tag for better machine readability.', 
+      category: 'E-E-A-T' 
+    });
+  } else {
+    analysis.issues.push({ 
+      severity: 'medium', 
+      message: 'No publication date found.', 
+      category: 'E-E-A-T' 
+    });
+    analysis.recommendations.push({ 
+      priority: 'high', 
+      message: 'Add a visible date (e.g., "Published: January 15, 2024"). AI systems use dates to assess content freshness.', 
+      category: 'E-E-A-T' 
+    });
+  }
+
+  // Last updated indicator
+  const hasUpdateDate = /\b(updated|last updated|last modified|revised)[\s:]/i.test(bodyText) || html.includes('"dateModified"');
+  if (hasUpdateDate) {
+    currentPoints += 10;
+    analysis.strengths.push({ message: 'Last updated date present', category: 'E-E-A-T' });
+  } else {
+    analysis.recommendations.push({ 
+      priority: 'low', 
+      message: 'Consider adding "Last Updated: [Date]" to show content is maintained.', 
+      category: 'E-E-A-T' 
+    });
+  }
+
+  points += Math.min(25, currentPoints);
+
+  // ========== CAN CLAIMS BE VERIFIED? (25 points max) ==========
+  let verifyPoints = 0;
+
+  // External links (any outbound links show you're not operating in isolation)
+  const externalLinks = doc.querySelectorAll('a[href^="http"]');
+  const outboundLinks = Array.from(externalLinks).filter(a => {
+    try {
+      const linkHost = new URL(a.href).hostname;
+      const pageHost = doc.location?.hostname || '';
+      return linkHost !== pageHost && !a.href.includes('facebook.com/sharer') && !a.href.includes('twitter.com/intent');
+    } catch { return false; }
+  });
+  
+  if (outboundLinks.length >= 3) {
+    verifyPoints += 15;
+    analysis.strengths.push({ message: `External sources linked (${outboundLinks.length} outbound links)`, category: 'E-E-A-T' });
+  } else if (outboundLinks.length >= 1) {
+    verifyPoints += 8;
+    analysis.strengths.push({ message: 'Some external links present', category: 'E-E-A-T' });
+    analysis.recommendations.push({ 
+      priority: 'low', 
+      message: 'Consider linking to more external sources to support your content.', 
+      category: 'E-E-A-T' 
+    });
+  } else {
+    analysis.recommendations.push({ 
+      priority: 'medium', 
+      message: 'Add links to relevant external sources. This shows your content doesn\'t exist in a vacuum.', 
+      category: 'E-E-A-T' 
+    });
+  }
+
+  // Source attribution in text
+  const sourcePatterns = /\b(according to|source|via|cited|reported by|per |as seen on|featured in)\b/i;
+  if (sourcePatterns.test(bodyText)) {
+    verifyPoints += 10;
+    analysis.strengths.push({ message: 'Source attribution language used', category: 'E-E-A-T' });
+  }
+
+  points += Math.min(25, verifyPoints);
+
+  // ========== BASIC TRUST INFRASTRUCTURE (15 points max) ==========
+  let trustPoints = 0;
+
+  // Privacy Policy
+  const privacyLink = doc.querySelector('a[href*="privacy"]');
+  if (privacyLink) {
+    trustPoints += 5;
+    analysis.strengths.push({ message: 'Privacy Policy linked', category: 'E-E-A-T' });
+  }
+
+  // Terms of Service
+  const termsLink = doc.querySelector('a[href*="terms"], a[href*="tos"], a[href*="conditions"]');
+  if (termsLink) {
+    trustPoints += 5;
+    analysis.strengths.push({ message: 'Terms of Service linked', category: 'E-E-A-T' });
+  }
+
+  if (!privacyLink && !termsLink) {
+    analysis.recommendations.push({ 
+      priority: 'low', 
+      message: 'Add Privacy Policy and Terms of Service links in your footer.', 
+      category: 'E-E-A-T' 
+    });
+  }
+
+  // Physical address or location (for businesses)
+  const hasAddress = doc.querySelector('[itemprop="address"], [class*="address"], address') ||
+                     /\b\d+\s+[A-Za-z]+\s+(street|st|avenue|ave|road|rd|boulevard|blvd|drive|dr|lane|ln)\b/i.test(bodyText);
+  if (hasAddress) {
+    trustPoints += 5;
+    analysis.strengths.push({ message: 'Physical address present', category: 'E-E-A-T' });
+  }
+
+  points += Math.min(15, trustPoints);
+
+  // ========== FINAL SCORING ==========
+  analysis.score = Math.min(100, Math.round((points / maxPoints) * 100));
+  
+  // Store breakdown
+  analysis.details = {
+    identityPoints: Math.min(35, whoPoints),
+    freshnessPoints: Math.min(25, currentPoints),
+    verifiabilityPoints: Math.min(25, verifyPoints),
+    trustPoints: Math.min(15, trustPoints)
+  };
+
   return analysis;
 }
 
@@ -670,7 +973,7 @@ const categoryNames = {
   content: { name: 'Content Quality', icon: '📝' },
   parseability: { name: 'Parseability', icon: '⚙️' },
   avoidance: { name: 'AI Avoidance Risk', icon: '🚫' },
-  eeat: { name: 'E-E-A-T Signals', icon: '🏆' }
+  eeat: { name: 'Trust Signals', icon: '🏆' }
 };
 
 function displayResults(results) {
@@ -844,6 +1147,20 @@ function displayResults(results) {
       </div>
     </div>
   `;
+
+  // E-E-A-T Breakdown
+  if (results.categories.eeat?.details) {
+    const e = results.categories.eeat.details;
+    metricsGrid.innerHTML += `
+      <div class="metric-card">
+        <h4 class="metric-title">E-E-A-T Breakdown</h4>
+        <div class="metric-row"><span class="metric-label">Identity (Who)</span><span class="metric-value">${e.identityPoints || 0}/35</span></div>
+        <div class="metric-row"><span class="metric-label">Freshness (When)</span><span class="metric-value">${e.freshnessPoints || 0}/25</span></div>
+        <div class="metric-row"><span class="metric-label">Sources (Verify)</span><span class="metric-value">${e.verifiabilityPoints || 0}/25</span></div>
+        <div class="metric-row"><span class="metric-label">Trust Basics</span><span class="metric-value">${e.trustPoints || 0}/15</span></div>
+      </div>
+    `;
+  }
 
   metricsSection.appendChild(metricsGrid);
   resultsDiv.appendChild(metricsSection);
