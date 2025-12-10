@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AEO Analyzer - Analyze your web pages for AI citation likelihood">
+  <title>AEO Analyzer - AI Citation Likelihood Scanner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif; background: #0f0f12; color: #e5e7eb; min-height: 100vh; line-height: 1.5; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; padding-bottom: 24px; border-bottom: 1px solid #27272a; flex-wrap: wrap; gap: 16px; }
+    .logo-container { display: flex; align-items: center; gap: 16px; }
+    .logo { width: 48px; height: 48px; background: #18181b; border-radius: 12px; display: flex; align-items: center; justify-content: center; border: 1px solid #27272a; }
+    .title { font-size: 24px; font-weight: 600; color: #fff; letter-spacing: -0.5px; }
+    .subtitle { font-size: 14px; color: #71717a; margin-top: 4px; }
+    .badge { padding: 6px 12px; background: #27272a; border-radius: 6px; font-size: 12px; color: #a1a1aa; font-weight: 500; }
+    .input-section { background: #18181b; border-radius: 16px; padding: 24px; margin-bottom: 32px; border: 1px solid #27272a; }
+    textarea { width: 100%; min-height: 200px; padding: 16px; border: 1px solid #27272a; border-radius: 12px; background: #0f0f12; color: #e5e7eb; font-size: 13px; font-family: 'IBM Plex Mono', monospace; resize: vertical; margin-bottom: 16px; }
+    textarea:focus { outline: none; border-color: #14b8a6; }
+    .analyze-btn { width: 100%; padding: 16px 24px; background: #14b8a6; color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s; font-family: inherit; }
+    .analyze-btn:hover { background: #0d9488; }
+    .analyze-btn:disabled { background: #0d9488; cursor: not-allowed; opacity: 0.7; }
+    .error-box { margin-top: 16px; padding: 16px; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); border-radius: 12px; color: #fca5a5; display: flex; align-items: center; gap: 8px; }
+    .results { display: flex; flex-direction: column; gap: 24px; }
+    .overall-card { background: #18181b; border-radius: 16px; padding: 32px; border: 1px solid #27272a; }
+    .overall-content { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 24px; }
+    .overall-title { font-size: 20px; font-weight: 600; color: #fff; margin-bottom: 8px; }
+    .overall-subtitle { font-size: 14px; color: #71717a; max-width: 400px; }
+    .category-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .category-card { background: #18181b; border-radius: 12px; padding: 20px; border: 1px solid #27272a; }
+    .category-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .category-icon { font-size: 20px; }
+    .category-title { font-size: 14px; font-weight: 600; color: #e5e7eb; }
+    .category-score { display: flex; align-items: center; gap: 12px; }
+    .score-bar { flex: 1; height: 8px; background: #27272a; border-radius: 4px; overflow: hidden; }
+    .score-bar-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+    .score-value { font-size: 14px; font-weight: 600; min-width: 45px; text-align: right; }
+    .section { background: #18181b; border-radius: 16px; padding: 24px; border: 1px solid #27272a; }
+    .section-title { font-size: 16px; font-weight: 600; color: #fff; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+    .item-list { display: flex; flex-direction: column; gap: 12px; }
+    .item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 8px; flex-wrap: wrap; }
+    .item.issue { background: rgba(239,68,68,0.05); border: 1px solid rgba(239,68,68,0.1); }
+    .item.rec { background: rgba(245,158,11,0.05); border: 1px solid rgba(245,158,11,0.1); }
+    .item.strength { background: rgba(16,185,129,0.05); border: 1px solid rgba(16,185,129,0.1); }
+    .badge-severity, .badge-priority { padding: 4px 10px; border-radius: 6px; font-size: 11px; font-weight: 600; text-transform: uppercase; color: #fff; flex-shrink: 0; }
+    .check-icon { width: 24px; height: 24px; background: rgba(16,185,129,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #10b981; font-weight: bold; font-size: 12px; flex-shrink: 0; }
+    .item-message { flex: 1; font-size: 14px; color: #e5e7eb; min-width: 200px; }
+    .item-category { font-size: 12px; color: #71717a; background: #27272a; padding: 4px 8px; border-radius: 4px; flex-shrink: 0; }
+    .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+    .metric-card { background: #0f0f12; border-radius: 12px; padding: 20px; border: 1px solid #27272a; }
+    .metric-title { font-size: 13px; font-weight: 600; color: #a1a1aa; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 16px; }
+    .metric-row { display: flex; justify-content: space-between; margin-bottom: 8px; }
+    .metric-label { font-size: 14px; color: #71717a; }
+    .metric-value { font-size: 14px; font-weight: 600; color: #e5e7eb; }
+    .schema-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .schema-tag { padding: 6px 12px; background: #27272a; border-radius: 6px; font-size: 12px; color: #a1a1aa; font-family: 'IBM Plex Mono', monospace; }
+    .no-schema { font-size: 14px; color: #71717a; font-style: italic; }
+    .footer { margin-top: 48px; padding-top: 24px; border-top: 1px solid #27272a; text-align: center; color: #71717a; font-size: 14px; }
+    .footer-sub { font-size: 12px; color: #52525b; margin-top: 8px; }
+    .hidden { display: none; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .spinning { display: inline-block; animation: spin 1s linear infinite; }
+    @media (max-width: 640px) { .container { padding: 16px; } .overall-card { padding: 20px; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="logo-container">
+        <div class="logo">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <circle cx="16" cy="16" r="14" stroke="#14b8a6" stroke-width="2"/>
+            <path d="M10 16L14 20L22 12" stroke="#14b8a6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="title">AEO Analyzer</h1>
+          <p class="subtitle">AI Citation Likelihood Scanner</p>
+        </div>
+      </div>
+      <div class="badge">v1.0</div>
+    </header>
+
+    <div class="input-section">
+      <div id="html-input">
+        <textarea id="html-source" placeholder="Paste your page's HTML source code here... (Right-click on page → View Page Source → Copy All)"></textarea>
+      </div>
+      
+      <button class="analyze-btn" id="analyze-btn" onclick="runAnalysis()">
+        <span>🔍</span> Analyze for AI Citation Likelihood
+      </button>
+      
+      <div id="error-box" class="error-box hidden"></div>
+    </div>
+
+    <div id="results" class="results hidden"></div>
+
+    <footer class="footer">
+      <p>AEO Analyzer • Optimize your content for AI citations</p>
+      <p class="footer-sub">Analyzes schema markup, semantic structure, content quality, parseability, and E-E-A-T signals</p>
+    </footer>
+  </div>
+
+<script>
+// ============================================
+// AEO ANALYZER - STANDALONE VERSION
+// ============================================
+
+function showError(message) {
+  const errorBox = document.getElementById('error-box');
+  errorBox.innerHTML = `<span>⚠️</span> ${message}`;
+  errorBox.classList.remove('hidden');
+}
+
+function hideError() {
+  document.getElementById('error-box').classList.add('hidden');
+}
+
+function runAnalysis() {
+  hideError();
+  const resultsDiv = document.getElementById('results');
+  resultsDiv.classList.add('hidden');
+  resultsDiv.innerHTML = '';
+  
+  const btn = document.getElementById('analyze-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinning">⟳</span> Analyzing...';
+  
+  setTimeout(() => {
+    try {
+      const html = document.getElementById('html-source').value.trim();
+      if (!html) throw new Error('Please paste HTML source code to analyze');
+      
+      const results = analyzeHTML(html);
+      displayResults(results);
+    } catch (err) {
+      showError(err.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '<span>🔍</span> Analyze for AI Citation Likelihood';
+    }
+  }, 100);
+}
+
+// ============================================
+// ANALYSIS ENGINE
+// ============================================
+
+function analyzeHTML(html) {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(html, 'text/html');
+  
+  const results = {
+    overall: 0,
+    categories: {},
+    issues: [],
+    recommendations: [],
+    strengths: []
+  };
+
+  results.categories.schema = analyzeSchema(doc, html);
+  results.categories.structure = analyzeStructure(doc);
+  results.categories.content = analyzeContent(doc, html);
+  results.categories.parseability = analyzeParseability(doc, html);
+  results.categories.avoidance = analyzeAvoidanceSignals(doc, html);
+  results.categories.eeat = analyzeEEAT(doc, html);
+
+  const weights = { schema: 0.20, structure: 0.18, content: 0.22, parseability: 0.15, avoidance: 0.15, eeat: 0.10 };
+  
+  results.overall = Math.round(
+    Object.entries(weights).reduce((sum, [key, weight]) => sum + (results.categories[key]?.score || 0) * weight, 0)
+  );
+
+  Object.values(results.categories).forEach(cat => {
+    if (cat.issues) results.issues.push(...cat.issues);
+    if (cat.recommendations) results.recommendations.push(...cat.recommendations);
+    if (cat.strengths) results.strengths.push(...cat.strengths);
+  });
+
+  return results;
+}
+
+function analyzeSchema(doc, html) {
+  const analysis = { score: 0, findings: [], issues: [], recommendations: [], strengths: [], details: {} };
+  let points = 0;
+
+  const jsonLdScripts = doc.querySelectorAll('script[type="application/ld+json"]');
+  const jsonLdData = [];
+  
+  jsonLdScripts.forEach(script => {
+    try { jsonLdData.push(JSON.parse(script.textContent)); }
+    catch (e) { analysis.issues.push({ severity: 'high', message: 'Invalid JSON-LD schema - parsing error', category: 'Schema' }); }
+  });
+
+  if (jsonLdData.length > 0) {
+    points += 25;
+    analysis.strengths.push({ message: `Found ${jsonLdData.length} JSON-LD schema block(s)`, category: 'Schema' });
+  } else {
+    analysis.recommendations.push({ priority: 'high', message: 'Add JSON-LD structured data for better AI understanding', category: 'Schema' });
+  }
+
+  const aiPreferredSchemas = ['FAQPage', 'HowTo', 'Article', 'NewsArticle', 'BlogPosting', 'Product', 'Review', 'Recipe', 'Event', 'Organization', 'Person', 'LocalBusiness', 'WebPage', 'BreadcrumbList', 'ItemList', 'QAPage', 'Dataset'];
+  const foundSchemaTypes = new Set();
+  
+  jsonLdData.forEach(data => {
+    const checkType = (obj) => {
+      if (obj['@type']) {
+        const types = Array.isArray(obj['@type']) ? obj['@type'] : [obj['@type']];
+        types.forEach(t => foundSchemaTypes.add(t));
+      }
+      if (obj['@graph']) obj['@graph'].forEach(item => checkType(item));
+    };
+    checkType(data);
+  });
+
+  analysis.details.foundSchemaTypes = Array.from(foundSchemaTypes);
+
+  const preferredFound = aiPreferredSchemas.filter(s => foundSchemaTypes.has(s));
+  if (preferredFound.length > 0) {
+    points += Math.min(30, preferredFound.length * 10);
+    analysis.strengths.push({ message: `AI-preferred schemas: ${preferredFound.join(', ')}`, category: 'Schema' });
+  }
+
+  if (foundSchemaTypes.has('FAQPage') || foundSchemaTypes.has('QAPage')) {
+    points += 15;
+    analysis.strengths.push({ message: 'FAQ/QA schema detected - excellent for AI citations', category: 'Schema' });
+  } else {
+    analysis.recommendations.push({ priority: 'medium', message: 'Consider adding FAQPage schema for Q&A content', category: 'Schema' });
+  }
+
+  if (foundSchemaTypes.has('HowTo')) {
+    points += 15;
+    analysis.strengths.push({ message: 'HowTo schema - great for instructional citations', category: 'Schema' });
+  }
+
+  const ogTags = doc.querySelectorAll('meta[property^="og:"]');
+  if (ogTags.length >= 4) {
+    points += 10;
+    analysis.strengths.push({ message: `Complete Open Graph markup (${ogTags.length} tags)`, category: 'Schema' });
+  } else if (ogTags.length > 0) {
+    analysis.recommendations.push({ priority: 'low', message: `Incomplete Open Graph (${ogTags.length} tags)`, category: 'Schema' });
+  }
+
+  const twitterTags = doc.querySelectorAll('meta[name^="twitter:"]');
+  if (twitterTags.length >= 3) points += 5;
+
+  analysis.score = Math.min(100, Math.round(points));
+  return analysis;
+}
+
+function analyzeStructure(doc) {
+  const analysis = { score: 0, findings: [], issues: [], recommendations: [], strengths: [], details: {} };
+  let points = 0;
+
+  const h1s = doc.querySelectorAll('h1');
+  const h2s = doc.querySelectorAll('h2');
+
+  analysis.details.headings = {
+    h1: h1s.length, h2: h2s.length,
+    h3: doc.querySelectorAll('h3').length,
+    h4: doc.querySelectorAll('h4').length,
+    h5: doc.querySelectorAll('h5').length,
+    h6: doc.querySelectorAll('h6').length
+  };
+
+  if (h1s.length === 1) {
+    points += 15;
+    analysis.strengths.push({ message: 'Single H1 tag - proper heading structure', category: 'Structure' });
+  } else if (h1s.length === 0) {
+    analysis.issues.push({ severity: 'high', message: 'Missing H1 tag - AI needs clear page title', category: 'Structure' });
+  } else {
+    analysis.issues.push({ severity: 'medium', message: `Multiple H1 tags (${h1s.length}) - confuses hierarchy`, category: 'Structure' });
+    points += 5;
+  }
+
+  if (h2s.length >= 2) {
+    points += 10;
+    analysis.strengths.push({ message: `Good section breakdown with ${h2s.length} H2 sections`, category: 'Structure' });
+  }
+
+  const semanticElements = {
+    article: doc.querySelectorAll('article').length,
+    section: doc.querySelectorAll('section').length,
+    nav: doc.querySelectorAll('nav').length,
+    main: doc.querySelectorAll('main').length,
+    aside: doc.querySelectorAll('aside').length,
+    header: doc.querySelectorAll('header').length,
+    footer: doc.querySelectorAll('footer').length
+  };
+
+  analysis.details.semanticElements = semanticElements;
+  const semanticCount = Object.values(semanticElements).reduce((a, b) => a + b, 0);
+  
+  if (semanticCount >= 5) {
+    points += 20;
+    analysis.strengths.push({ message: `Excellent semantic HTML (${semanticCount} elements)`, category: 'Structure' });
+  } else if (semanticCount >= 2) {
+    points += 10;
+    analysis.recommendations.push({ priority: 'medium', message: 'Increase semantic HTML usage', category: 'Structure' });
+  } else {
+    analysis.issues.push({ severity: 'medium', message: 'Minimal semantic HTML', category: 'Structure' });
+  }
+
+  if (semanticElements.main > 0 || semanticElements.article > 0) {
+    points += 10;
+    analysis.strengths.push({ message: 'Clear main content area defined', category: 'Structure' });
+  } else {
+    analysis.recommendations.push({ priority: 'high', message: 'Wrap main content in <main> or <article>', category: 'Structure' });
+  }
+
+  const lists = doc.querySelectorAll('ol, ul');
+  if (lists.length > 0) {
+    points += 10;
+    analysis.strengths.push({ message: `Structured lists found (${lists.length})`, category: 'Structure' });
+  }
+
+  const tables = doc.querySelectorAll('table');
+  if (tables.length > 0) {
+    const tablesWithHeaders = Array.from(tables).filter(t => t.querySelector('th')).length;
+    if (tablesWithHeaders > 0) {
+      points += 10;
+      analysis.strengths.push({ message: `${tablesWithHeaders} table(s) with headers`, category: 'Structure' });
+    }
+  }
+
+  analysis.score = Math.min(100, Math.round(points));
+  return analysis;
+}
+
+function analyzeContent(doc, html) {
+  const analysis = { score: 0, findings: [], issues: [], recommendations: [], strengths: [], details: {} };
+  let points = 0;
+
+  const bodyText = doc.body?.innerText || '';
+  const words = bodyText.split(/\s+/).filter(w => w.length > 0);
+  const wordCount = words.length;
+  analysis.details.wordCount = wordCount;
+
+  if (wordCount >= 1500) {
+    points += 15;
+    analysis.strengths.push({ message: `Comprehensive content (${wordCount} words)`, category: 'Content' });
+  } else if (wordCount >= 800) {
+    points += 10;
+  } else if (wordCount >= 300) {
+    points += 5;
+    analysis.recommendations.push({ priority: 'medium', message: `Content may be thin (${wordCount} words)`, category: 'Content' });
+  } else {
+    analysis.issues.push({ severity: 'high', message: `Very thin content (${wordCount} words)`, category: 'Content' });
+  }
+
+  const questionPatterns = bodyText.match(/[^.!?]*\?/g) || [];
+  analysis.details.questionCount = questionPatterns.length;
+  if (questionPatterns.length >= 3) {
+    points += 15;
+    analysis.strengths.push({ message: `Q&A format (${questionPatterns.length} questions)`, category: 'Content' });
+  }
+
+  const numberedSteps = bodyText.match(/(?:step|#)\s*\d+|^\d+\.\s+/gim) || [];
+  if (numberedSteps.length >= 3) {
+    points += 10;
+    analysis.strengths.push({ message: 'Numbered steps detected', category: 'Content' });
+  }
+
+  const definitionPatterns = bodyText.match(/(?:is defined as|means|refers to|is a|are a)/gi) || [];
+  if (definitionPatterns.length >= 2) {
+    points += 10;
+    analysis.strengths.push({ message: 'Definitions detected', category: 'Content' });
+  }
+
+  const statisticsPatterns = bodyText.match(/\d+(?:\.\d+)?(?:\s*)?(?:%|percent|million|billion|thousand)/gi) || [];
+  if (statisticsPatterns.length >= 2) {
+    points += 10;
+    analysis.strengths.push({ message: `Data/statistics (${statisticsPatterns.length} instances)`, category: 'Content' });
+  }
+
+  const metaDesc = doc.querySelector('meta[name="description"]');
+  if (metaDesc && metaDesc.content) {
+    const descLength = metaDesc.content.length;
+    analysis.details.metaDescriptionLength = descLength;
+    if (descLength >= 120 && descLength <= 160) {
+      points += 10;
+      analysis.strengths.push({ message: 'Optimal meta description length', category: 'Content' });
+    } else if (descLength > 0) {
+      points += 5;
+    }
+  } else {
+    analysis.issues.push({ severity: 'medium', message: 'Missing meta description', category: 'Content' });
+  }
+
+  const title = doc.querySelector('title');
+  if (title && title.textContent) {
+    analysis.details.titleLength = title.textContent.length;
+    if (title.textContent.length >= 30 && title.textContent.length <= 60) {
+      points += 10;
+      analysis.strengths.push({ message: 'Optimal title tag length', category: 'Content' });
+    } else {
+      points += 5;
+    }
+  } else {
+    analysis.issues.push({ severity: 'high', message: 'Missing title tag', category: 'Content' });
+  }
+
+  const citations = doc.querySelectorAll('cite, blockquote, [class*="citation"], sup a');
+  if (citations.length >= 2) {
+    points += 10;
+    analysis.strengths.push({ message: 'Citations/references detected', category: 'Content' });
+  }
+
+  const images = doc.querySelectorAll('img');
+  const imagesWithAlt = Array.from(images).filter(img => img.alt && img.alt.length > 5).length;
+  if (images.length > 0) {
+    analysis.details.imageAltRatio = Math.round((imagesWithAlt / images.length) * 100);
+    if (imagesWithAlt / images.length >= 0.8) {
+      points += 10;
+      analysis.strengths.push({ message: `Good image accessibility (${imagesWithAlt}/${images.length} alt text)`, category: 'Content' });
+    }
+  }
+
+  analysis.score = Math.min(100, Math.round(points));
+  return analysis;
+}
+
+function analyzeParseability(doc, html) {
+  const analysis = { score: 0, findings: [], issues: [], recommendations: [], strengths: [], details: {} };
+  let points = 0;
+
+  if (html.toLowerCase().includes('<!doctype html')) {
+    points += 10;
+    analysis.strengths.push({ message: 'Valid DOCTYPE declaration', category: 'Parseability' });
+  }
+
+  const htmlTag = doc.querySelector('html');
+  if (htmlTag && htmlTag.lang) {
+    points += 10;
+    analysis.strengths.push({ message: `Language attribute set (${htmlTag.lang})`, category: 'Parseability' });
+  } else {
+    analysis.recommendations.push({ priority: 'medium', message: 'Add lang attribute to <html>', category: 'Parseability' });
+  }
+
+  const charset = doc.querySelector('meta[charset]');
+  if (charset) {
+    points += 10;
+    analysis.strengths.push({ message: 'Character encoding declared', category: 'Parseability' });
+  }
+
+  const maxDepth = getMaxNestingDepth(doc.body);
+  analysis.details.maxNestingDepth = maxDepth;
+  if (maxDepth <= 15) {
+    points += 15;
+    analysis.strengths.push({ message: `Clean DOM structure (depth: ${maxDepth})`, category: 'Parseability' });
+  } else if (maxDepth <= 25) {
+    points += 10;
+  } else {
+    analysis.issues.push({ severity: 'medium', message: `Deep DOM nesting (${maxDepth})`, category: 'Parseability' });
+  }
+
+  const inlineStyles = doc.querySelectorAll('[style]');
+  analysis.details.inlineStyleCount = inlineStyles.length;
+  if (inlineStyles.length < 10) {
+    points += 10;
+  }
+
+  const textContent = doc.body?.innerText || '';
+  const textLength = textContent.replace(/\s+/g, '').length;
+  const contentRatio = textLength / html.length;
+  analysis.details.contentToCodeRatio = Math.round(contentRatio * 100);
+
+  if (contentRatio >= 0.2) {
+    points += 15;
+    analysis.strengths.push({ message: `Good content-to-code ratio (${Math.round(contentRatio * 100)}%)`, category: 'Parseability' });
+  } else if (contentRatio >= 0.1) {
+    points += 10;
+  } else {
+    analysis.issues.push({ severity: 'medium', message: `Low content-to-code ratio (${Math.round(contentRatio * 100)}%)`, category: 'Parseability' });
+  }
+
+  const canonical = doc.querySelector('link[rel="canonical"]');
+  if (canonical) {
+    points += 10;
+    analysis.strengths.push({ message: 'Canonical URL defined', category: 'Parseability' });
+  } else {
+    analysis.recommendations.push({ priority: 'medium', message: 'Add canonical URL', category: 'Parseability' });
+  }
+
+  const viewport = doc.querySelector('meta[name="viewport"]');
+  if (viewport) {
+    points += 10;
+    analysis.strengths.push({ message: 'Viewport meta tag present', category: 'Parseability' });
+  }
+
+  analysis.score = Math.min(100, Math.round(points));
+  return analysis;
+}
+
+function analyzeAvoidanceSignals(doc, html) {
+  const analysis = { score: 100, findings: [], issues: [], recommendations: [], strengths: [], details: {} };
+  let deductions = 0;
+
+  const noindex = doc.querySelector('meta[name="robots"][content*="noindex"]');
+  if (noindex) {
+    deductions += 30;
+    analysis.issues.push({ severity: 'critical', message: 'NOINDEX meta tag - AI crawlers will skip', category: 'AI Avoidance' });
+  } else {
+    analysis.strengths.push({ message: 'No noindex directive', category: 'AI Avoidance' });
+  }
+
+  const paywallPatterns = ['[class*="paywall"]', '[class*="subscribe"]', '[class*="premium-content"]'];
+  const paywallElements = paywallPatterns.some(p => doc.querySelector(p));
+  if (paywallElements || html.toLowerCase().includes('paywall')) {
+    deductions += 25;
+    analysis.issues.push({ severity: 'high', message: 'Paywall indicators detected', category: 'AI Avoidance' });
+  }
+
+  const adPatterns = ['[class*="advertisement"]', '[class*="ad-"]', 'ins.adsbygoogle'];
+  let adCount = 0;
+  adPatterns.forEach(p => { adCount += doc.querySelectorAll(p).length; });
+  analysis.details.adElementCount = adCount;
+  
+  if (adCount > 10) {
+    deductions += 15;
+    analysis.issues.push({ severity: 'medium', message: `Excessive ad elements (${adCount})`, category: 'AI Avoidance' });
+  } else if (adCount <= 5) {
+    analysis.strengths.push({ message: 'Minimal advertising', category: 'AI Avoidance' });
+  }
+
+  const title = doc.querySelector('title')?.textContent || '';
+  const clickbaitPatterns = [/you won't believe/i, /shocking/i, /!{2,}/, /\?{2,}/];
+  if (clickbaitPatterns.some(p => p.test(title))) {
+    deductions += 10;
+    analysis.issues.push({ severity: 'low', message: 'Clickbait patterns in title', category: 'AI Avoidance' });
+  }
+
+  if (html.toLowerCase().includes('lorem ipsum')) {
+    deductions += 20;
+    analysis.issues.push({ severity: 'high', message: 'Placeholder text detected', category: 'AI Avoidance' });
+  }
+
+  const hasRootApp = doc.querySelector('#root, #app, [data-reactroot]');
+  const bodyTextLength = (doc.body?.innerText || '').trim().length;
+  if (hasRootApp && bodyTextLength < 100) {
+    deductions += 25;
+    analysis.issues.push({ severity: 'high', message: 'JavaScript-rendered content with minimal SSR', category: 'AI Avoidance' });
+  }
+
+  const iframes = doc.querySelectorAll('iframe');
+  if (iframes.length > 3) {
+    deductions += 10;
+    analysis.issues.push({ severity: 'low', message: `Multiple iframes (${iframes.length})`, category: 'AI Avoidance' });
+  }
+
+  analysis.score = Math.max(0, 100 - deductions);
+  if (analysis.score >= 80) {
+    analysis.strengths.push({ message: 'Low AI avoidance risk', category: 'AI Avoidance' });
+  }
+
+  return analysis;
+}
+
+function analyzeEEAT(doc, html) {
+  const analysis = { score: 0, findings: [], issues: [], recommendations: [], strengths: [], details: {} };
+  let points = 0;
+
+  const authorPatterns = ['[class*="author"]', '[rel="author"]', '[itemprop="author"]', '.byline'];
+  if (authorPatterns.some(p => doc.querySelector(p))) {
+    points += 20;
+    analysis.strengths.push({ message: 'Author attribution detected', category: 'E-E-A-T' });
+  } else {
+    analysis.recommendations.push({ priority: 'high', message: 'Add visible author attribution', category: 'E-E-A-T' });
+  }
+
+  const datePatterns = ['time[datetime]', '[class*="publish"]', '[itemprop="datePublished"]'];
+  if (datePatterns.some(p => doc.querySelector(p))) {
+    points += 15;
+    analysis.strengths.push({ message: 'Publication date detected', category: 'E-E-A-T' });
+  } else {
+    analysis.recommendations.push({ priority: 'medium', message: 'Add visible publication date', category: 'E-E-A-T' });
+  }
+
+  if (doc.querySelector('a[href*="about"], a[href*="contact"]')) {
+    points += 10;
+    analysis.strengths.push({ message: 'About/Contact page linked', category: 'E-E-A-T' });
+  }
+
+  const externalLinks = doc.querySelectorAll('a[href^="http"]');
+  const authorityDomains = ['.gov', '.edu', '.org', 'wikipedia.org'];
+  const authoritativeLinks = Array.from(externalLinks).filter(a => authorityDomains.some(d => a.href.includes(d)));
+  
+  if (authoritativeLinks.length >= 2) {
+    points += 15;
+    analysis.strengths.push({ message: `Authoritative source links (${authoritativeLinks.length})`, category: 'E-E-A-T' });
+  } else {
+    analysis.recommendations.push({ priority: 'medium', message: 'Link to authoritative sources', category: 'E-E-A-T' });
+  }
+
+  const bodyText = doc.body?.innerText || '';
+  const credentialPatterns = [/\b(PhD|MD|JD|MBA|CPA)\b/, /\b(professor|expert|certified)\b/i];
+  if (credentialPatterns.some(p => p.test(bodyText))) {
+    points += 15;
+    analysis.strengths.push({ message: 'Expertise signals detected', category: 'E-E-A-T' });
+  }
+
+  const reviewPatterns = [/reviewed by/i, /fact.?checked/i, /updated on/i];
+  if (reviewPatterns.some(p => p.test(bodyText))) {
+    points += 15;
+    analysis.strengths.push({ message: 'Editorial review signals', category: 'E-E-A-T' });
+  }
+
+  if (doc.querySelector('a[href*="privacy"], a[href*="terms"]')) {
+    points += 5;
+    analysis.strengths.push({ message: 'Legal/privacy docs linked', category: 'E-E-A-T' });
+  }
+
+  analysis.score = Math.min(100, Math.round(points));
+  return analysis;
+}
+
+function getMaxNestingDepth(element, currentDepth = 0) {
+  if (!element || !element.children || element.children.length === 0) return currentDepth;
+  let maxChildDepth = currentDepth;
+  for (let child of element.children) {
+    const childDepth = getMaxNestingDepth(child, currentDepth + 1);
+    maxChildDepth = Math.max(maxChildDepth, childDepth);
+  }
+  return maxChildDepth;
+}
+
+// ============================================
+// DISPLAY RESULTS
+// ============================================
+
+function getScoreColor(score) {
+  if (score >= 80) return '#10b981';
+  if (score >= 60) return '#f59e0b';
+  if (score >= 40) return '#f97316';
+  return '#ef4444';
+}
+
+function getScoreLabel(score) {
+  if (score >= 80) return 'Excellent';
+  if (score >= 60) return 'Good';
+  if (score >= 40) return 'Fair';
+  return 'Needs Work';
+}
+
+function getSeverityColor(severity) {
+  switch (severity) {
+    case 'critical': return '#dc2626';
+    case 'high': return '#ef4444';
+    case 'medium': return '#f59e0b';
+    case 'low': return '#3b82f6';
+    default: return '#6b7280';
+  }
+}
+
+function getPriorityColor(priority) {
+  switch (priority) {
+    case 'high': return '#ef4444';
+    case 'medium': return '#f59e0b';
+    case 'low': return '#3b82f6';
+    default: return '#6b7280';
+  }
+}
+
+const categoryNames = {
+  schema: { name: 'Schema Markup', icon: '📋' },
+  structure: { name: 'HTML Structure', icon: '🏗️' },
+  content: { name: 'Content Quality', icon: '📝' },
+  parseability: { name: 'Parseability', icon: '⚙️' },
+  avoidance: { name: 'AI Avoidance Risk', icon: '🚫' },
+  eeat: { name: 'E-E-A-T Signals', icon: '🏆' }
+};
+
+function displayResults(results) {
+  const resultsDiv = document.getElementById('results');
+  resultsDiv.innerHTML = '';
+  resultsDiv.classList.remove('hidden');
+
+  // Overall Score
+  const overallCard = document.createElement('div');
+  overallCard.className = 'overall-card';
+  overallCard.innerHTML = `
+    <div class="overall-content">
+      <div>
+        <h2 class="overall-title">Overall AI Citation Score</h2>
+        <p class="overall-subtitle">Combined assessment of schema, structure, content, parseability, and trust signals</p>
+      </div>
+      <svg width="120" height="120" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="50" fill="none" stroke="#27272a" stroke-width="10"/>
+        <circle cx="60" cy="60" r="50" fill="none" stroke="${getScoreColor(results.overall)}" stroke-width="10" stroke-dasharray="${results.overall * 3.14} 314" stroke-linecap="round" transform="rotate(-90 60 60)"/>
+        <text x="60" y="55" text-anchor="middle" font-size="28" font-weight="bold" fill="${getScoreColor(results.overall)}">${results.overall}</text>
+        <text x="60" y="75" text-anchor="middle" font-size="12" fill="#6b7280">${getScoreLabel(results.overall)}</text>
+      </svg>
+    </div>
+  `;
+  resultsDiv.appendChild(overallCard);
+
+  // Category Grid
+  const categoryGrid = document.createElement('div');
+  categoryGrid.className = 'category-grid';
+  
+  Object.entries(results.categories).forEach(([key, category]) => {
+    const { name, icon } = categoryNames[key];
+    const card = document.createElement('div');
+    card.className = 'category-card';
+    card.innerHTML = `
+      <div class="category-header">
+        <span class="category-icon">${icon}</span>
+        <h3 class="category-title">${name}</h3>
+      </div>
+      <div class="category-score">
+        <div class="score-bar">
+          <div class="score-bar-fill" style="width: ${category.score}%; background-color: ${getScoreColor(category.score)};"></div>
+        </div>
+        <span class="score-value" style="color: ${getScoreColor(category.score)};">${category.score}%</span>
+      </div>
+    `;
+    categoryGrid.appendChild(card);
+  });
+  resultsDiv.appendChild(categoryGrid);
+
+  // Issues
+  if (results.issues.length > 0) {
+    const issuesSection = document.createElement('div');
+    issuesSection.className = 'section';
+    issuesSection.innerHTML = `<h3 class="section-title"><span>⚠️</span> Issues Found (${results.issues.length})</h3>`;
+    const list = document.createElement('div');
+    list.className = 'item-list';
+    results.issues.forEach(issue => {
+      list.innerHTML += `
+        <div class="item issue">
+          <span class="badge-severity" style="background-color: ${getSeverityColor(issue.severity)};">${issue.severity}</span>
+          <span class="item-message">${issue.message}</span>
+          <span class="item-category">${issue.category}</span>
+        </div>
+      `;
+    });
+    issuesSection.appendChild(list);
+    resultsDiv.appendChild(issuesSection);
+  }
+
+  // Recommendations
+  if (results.recommendations.length > 0) {
+    const recSection = document.createElement('div');
+    recSection.className = 'section';
+    recSection.innerHTML = `<h3 class="section-title"><span>💡</span> Recommendations (${results.recommendations.length})</h3>`;
+    const list = document.createElement('div');
+    list.className = 'item-list';
+    results.recommendations.forEach(rec => {
+      list.innerHTML += `
+        <div class="item rec">
+          <span class="badge-priority" style="background-color: ${getPriorityColor(rec.priority)};">${rec.priority}</span>
+          <span class="item-message">${rec.message}</span>
+          <span class="item-category">${rec.category}</span>
+        </div>
+      `;
+    });
+    recSection.appendChild(list);
+    resultsDiv.appendChild(recSection);
+  }
+
+  // Strengths
+  if (results.strengths.length > 0) {
+    const strengthsSection = document.createElement('div');
+    strengthsSection.className = 'section';
+    strengthsSection.innerHTML = `<h3 class="section-title"><span>✅</span> Strengths (${results.strengths.length})</h3>`;
+    const list = document.createElement('div');
+    list.className = 'item-list';
+    results.strengths.forEach(strength => {
+      list.innerHTML += `
+        <div class="item strength">
+          <div class="check-icon">✓</div>
+          <span class="item-message">${strength.message}</span>
+          <span class="item-category">${strength.category}</span>
+        </div>
+      `;
+    });
+    strengthsSection.appendChild(list);
+    resultsDiv.appendChild(strengthsSection);
+  }
+
+  // Metrics
+  const metricsSection = document.createElement('div');
+  metricsSection.className = 'section';
+  metricsSection.innerHTML = `<h3 class="section-title"><span>📊</span> Detailed Metrics</h3>`;
+  
+  const metricsGrid = document.createElement('div');
+  metricsGrid.className = 'metrics-grid';
+
+  // Headings
+  if (results.categories.structure?.details?.headings) {
+    const headings = results.categories.structure.details.headings;
+    metricsGrid.innerHTML += `
+      <div class="metric-card">
+        <h4 class="metric-title">Heading Structure</h4>
+        ${Object.entries(headings).map(([tag, count]) => `
+          <div class="metric-row">
+            <span class="metric-label">${tag.toUpperCase()}</span>
+            <span class="metric-value">${count}</span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  // Content Metrics
+  if (results.categories.content?.details) {
+    const d = results.categories.content.details;
+    metricsGrid.innerHTML += `
+      <div class="metric-card">
+        <h4 class="metric-title">Content Metrics</h4>
+        <div class="metric-row"><span class="metric-label">Word Count</span><span class="metric-value">${d.wordCount || 0}</span></div>
+        <div class="metric-row"><span class="metric-label">Questions</span><span class="metric-value">${d.questionCount || 0}</span></div>
+        <div class="metric-row"><span class="metric-label">Title Length</span><span class="metric-value">${d.titleLength || 0}</span></div>
+        <div class="metric-row"><span class="metric-label">Meta Desc Length</span><span class="metric-value">${d.metaDescriptionLength || 0}</span></div>
+      </div>
+    `;
+  }
+
+  // Parseability Metrics
+  if (results.categories.parseability?.details) {
+    const d = results.categories.parseability.details;
+    metricsGrid.innerHTML += `
+      <div class="metric-card">
+        <h4 class="metric-title">Parseability Metrics</h4>
+        <div class="metric-row"><span class="metric-label">Max DOM Depth</span><span class="metric-value">${d.maxNestingDepth || 0}</span></div>
+        <div class="metric-row"><span class="metric-label">Content/Code Ratio</span><span class="metric-value">${d.contentToCodeRatio || 0}%</span></div>
+        <div class="metric-row"><span class="metric-label">Inline Styles</span><span class="metric-value">${d.inlineStyleCount || 0}</span></div>
+      </div>
+    `;
+  }
+
+  // Schema Types
+  const schemaTypes = results.categories.schema?.details?.foundSchemaTypes || [];
+  metricsGrid.innerHTML += `
+    <div class="metric-card">
+      <h4 class="metric-title">Schema Types Found</h4>
+      <div class="schema-list">
+        ${schemaTypes.length > 0 
+          ? schemaTypes.map(t => `<span class="schema-tag">${t}</span>`).join('') 
+          : '<span class="no-schema">No schema types detected</span>'}
+      </div>
+    </div>
+  `;
+
+  metricsSection.appendChild(metricsGrid);
+  resultsDiv.appendChild(metricsSection);
+}
+</script>
+</body>
+</html>
